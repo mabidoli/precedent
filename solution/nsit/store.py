@@ -369,5 +369,8 @@ class Store:
         return it
 
     def retire_log(self, it, reason):
-        self.meta()["retired"].append({"id": it.id, "text": it.text, "reason": reason, "date": today(), "file": it.file})
+        # Only a short, clearly marked trace: the full wording of a dead rule must not read as a live one.
+        was = it.text if len(it.text) <= 80 else it.text[:79] + "…"
+        self.meta()["retired"].append({"id": it.id, "was": "RETIRED, no longer applies: " + was,
+                                       "reason": reason, "date": today(), "file": it.file})
         self.meta()["items"].pop(it.id, None)

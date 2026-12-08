@@ -146,3 +146,13 @@ class Lifecycle(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NeverExistingRunStep(unittest.TestCase):
+    """Blind grader s04: CLAUDE.md says to run scripts that were never in the repo."""
+
+    def test_missing_script_to_run_is_called_stale(self):
+        proj = make_project({"CLAUDE.md": "# x\n\n- Release: run `scripts/release.sh <version>` to tag and build.\n"})
+        out = context(hook("SessionStart", payload("SessionStart", proj)))
+        self.assertIn("never has in git history", out)
+        self.assertNotIn("still to be created", out)

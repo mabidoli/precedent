@@ -17,6 +17,8 @@ import re
 import subprocess
 import time
 
+from .store import today
+
 GIT_CHANGING = re.compile(r"\bgit\s+(merge|pull|checkout|switch|tag|rebase|fetch|reset|cherry-pick)\b|\bgh\s+pr\s+merge\b|\bgit\s+push\b")
 FILE_MOVING = re.compile(r"\bgit\s+(mv|rm)\b|(^|[;&|]\s*)(mv|rm)\s")
 STOP = set("""a an the is are was were be been being it its this that these those to of in on at for from by with and or
@@ -173,11 +175,9 @@ PATH_EXT = re.compile(r"\.[A-Za-z][A-Za-z0-9]{0,5}$")
 def _path_tokens(text):
     toks = []
     for m in re.finditer(r"`([^`]+)`", text):
-        s = m.group(1).strip()
-        if " " in s:
-            continue
-        if "/" in s or PATH_EXT.search(s):
-            toks.append((s, True))
+        for s in m.group(1).split():  # `scripts/release.sh <version>`: the path inside a command
+            if ("/" in s or PATH_EXT.search(s)) and not s.startswith("-") and re.search(r"\w", s):
+                toks.append((s, True))
     plain = re.sub(r"`[^`]*`", " ", text)
     for s in plain.split():
         s = s.strip(".,;:!?()[]{}\"'")
@@ -251,6 +251,13 @@ def find_new_location(root, token, rmap, files):
     return None
 
 
+def _run_instruction(text, tok):
+    """The instruction tells you to run the path ("run `scripts/x.sh`"): a missing one is a dead step, not a plan."""
+    t = re.escape(tok)
+    return bool(re.search(r"\b(?:run|apply|execute|invoke)\b[^.;\n]{0,40}?[`'\"]?(?:\./)?" + t, text, re.I)
+                and re.search(r"\.(?:sh|bash)$|^(?:scripts?|bin)/", tok))
+
+
 def stale_findings(ctx):
     root = ctx.store.root
     scripts, targets = _package_scripts(root), _make_targets(root)
@@ -265,7 +272,15 @@ def stale_findings(ctx):
                 files = _git(root, "ls-files").splitlines()
             new = find_new_location(root, tok, rmap, files)
             never = _git(root, "rev-parse", "--git-dir").strip() and not new and not _git(root, "log", "--all", "-n", "1", "--format=%h", "--", tok).strip()
-            findings.append((it, "path:" + tok, "mentions `%s` which no longer exists%s" % (tok, " (moved to `%s`?)" % new if new else " (git has never seen it: if it is a file still to be created, leave the instruction alone)" if never else "")))
+            if new:
+                why = "which no longer exists (moved to `%s`?)" % new
+            elif never and not _run_instruction(text, tok):
+                why = "which does not exist yet (if it is a file still to be created, leave the instruction alone)"
+            elif never:
+                why = "which does not exist and never has in git history: the instruction describes something that is not there"
+            else:
+                why = "which no longer exists"
+            findings.append((it, "path:" + tok, "mentions `%s` %s" % (tok, why)))
         if scripts is not None:
             for m in SCRIPT_RX.finditer(text):
                 name = m.group(2)
