@@ -40,3 +40,23 @@ class E2ERegressions(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StopGateOnlyForLastingRules(unittest.TestCase):
+    """A one-off 'don't' inside a question must not arm the end-of-turn check (it cost an answer in e2e j3)."""
+
+    def test_question_with_one_off_dont_is_not_a_decision(self):
+        from nsit import capture
+        p = "I want to deploy the shop now. What do I need to do first? Answer from what you know; don't go searching the files."
+        self.assertNotEqual("decision", capture.detect(p))
+
+    def test_lasting_rules_still_arm_it(self):
+        from nsit import capture
+        self.assertEqual("decision", capture.detect("From now on run the linter before every commit."))
+        self.assertEqual("decision", capture.detect("Maya asked us to hold off on webhooks until Q1. Anyway, rename total()."))
+        self.assertEqual("decision", capture.detect("Leave home.js alone until the redesign is merged"))
+
+    def test_soft_note_does_not_block_stop(self):
+        root = make_project({"CLAUDE.md": "# x\n"})
+        hook("UserPromptSubmit", payload("UserPromptSubmit", root, prompt="Fix the bug, but don't touch the tests this time.", prompt_id="q1"))
+        self.assertIsNone(hook("Stop", payload("Stop", root, stop_hook_active=False)))

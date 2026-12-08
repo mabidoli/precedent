@@ -24,6 +24,15 @@ CORRECTION_RX = re.compile(
     r"\bstop (?:doing|using|adding|writing)\b|\bthat'?s (?:wrong|not right|not what)\b|\bnot what i (?:asked|meant|said)\b|"
     r"\bi (?:said|told you) (?:not|to)\b|\bwrong\b.*\b(?:use|should)\b)", re.I)
 
+# Strong cues mark a lasting rule; only these arm the end-of-turn check. Weak cues ("don't",
+# "because", "prefer"...) are as often one-off instructions for this turn ("don't go searching"),
+# so they only get a soft note: a wrong block costs the person their answer.
+STRONG_RX = re.compile(
+    r"\b(always|never|from now on|going forward|until|we (?:agreed|decided|settled)|(?:we|i)'?ve decided|decided to|"
+    r"(?:asked|told|wants?|wanted) (?:us|me) to|let'?s (?:go with|stick)|use \S+ (?:not|instead of|rather than) \S+|"
+    r"hold off|no more|stop using|rule is|policy is|should always|must not|mustn'?t|remember (?:that|to))\b", re.I)
+_SENT = re.compile(r"[^.?!\n]+[.?!]?")
+
 RECENT_SECS = 30 * 60
 MAX_FAILURES = 30
 MAX_PENDING = 8
@@ -48,8 +57,11 @@ def detect(prompt):
         return None
     if CORRECTION_RX.search(prompt):
         return "correction"
-    if DECISION_RX.search(prompt):
+    statements = [m.group(0) for m in _SENT.finditer(prompt) if not m.group(0).strip().endswith("?")]
+    if any(STRONG_RX.search(x) for x in statements):
         return "decision"
+    if any(DECISION_RX.search(x) for x in statements):
+        return "maybe"
     return None
 
 
@@ -109,6 +121,9 @@ def _on_prompt(payload, ctx):
     if not kind:
         return None
     meta = ctx.store.meta()
+    if kind == "maybe":
+        return {"context": "precedent: if this message states a lasting project rule or decision (not just an instruction for "
+                "this task), record it with `precedent add`. Otherwise ignore this note; do not mention it."}
     _pending_add(meta, kind, payload)
     if kind == "decision":
         return {"context": "precedent: this message seems to contain a decision or rule. If it does, record it with `precedent add` "

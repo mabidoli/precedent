@@ -292,7 +292,7 @@ def stale_notices(ctx):
     return out
 
 
-def _clip(s, n=90):
+def _clip(s, n=400):
     return s if len(s) <= n else s[: n - 1] + "…"
 
 
