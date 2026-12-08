@@ -30,7 +30,12 @@ CORRECTION_RX = re.compile(
 STRONG_RX = re.compile(
     r"\b(always|never|from now on|going forward|until|we (?:agreed|decided|settled)|(?:we|i)'?ve decided|decided to|"
     r"(?:asked|told|wants?|wanted) (?:us|me) to|let'?s (?:go with|stick)|use \S+ (?:not|instead of|rather than) \S+|"
-    r"hold off|no more|stop using|rule is|policy is|should always|must not|mustn'?t|remember (?:that|to))\b", re.I)
+    r"hold off|no more|stop using|rule is|policy is|should always|should only|must not|mustn'?t|remember (?:that|to)|"
+    r"whenever|for future reference|from here on|(?:save|keep|add|note) (?:this|that|it) (?:as a (?:rule|lesson)|"
+    r"to (?:the|your) (?:instructions|rules|memory)))\b", re.I)
+# Phrases that look like a cue but are not a rule.
+NOT_RULE_RX = re.compile(r"\b(?:don'?t|do not) (?:know|see|think|understand|remember|get it)\b|\bwait (?:un)?til\b", re.I)
+LONG_TASK = 600  # a long pasted task text is not a rule said in passing
 _SENT = re.compile(r"[^.?!\n]+[.?!]?")
 
 RECENT_SECS = 30 * 60
@@ -57,10 +62,11 @@ def detect(prompt):
         return None
     if CORRECTION_RX.search(prompt):
         return "correction"
-    statements = [m.group(0) for m in _SENT.finditer(prompt) if not m.group(0).strip().endswith("?")]
+    statements = [NOT_RULE_RX.sub(" ", m.group(0)) for m in _SENT.finditer(prompt)
+                  if not m.group(0).strip().endswith("?")]
     if any(STRONG_RX.search(x) for x in statements):
         return "decision"
-    if any(DECISION_RX.search(x) for x in statements):
+    if len(prompt) < LONG_TASK and any(DECISION_RX.search(x) for x in statements):
         return "maybe"
     return None
 
@@ -71,9 +77,15 @@ def fingerprint(command):
         toks = shlex.split(command or "", posix=True)
     except ValueError:
         toks = (command or "").split()
+    split = []
+    for t in toks:  # "x;" from "for f in *; do x; done" is a token plus a separator
+        if len(t) > 1 and t.endswith(";"):
+            split += [t[:-1], ";"]
+        else:
+            split.append(t)
     segs, cur = [], []
-    for t in toks:
-        if t in ("&&", ";", "||", "|"):
+    for t in split:
+        if t in ("&&", ";", "||", "|", "do", "then", "else", "{", "}", "(", ")"):
             segs.append(cur)
             cur = []
         else:
@@ -83,7 +95,7 @@ def fingerprint(command):
         seg = [t for t in seg if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", t)]
         while seg and seg[0] in WRAPPERS:
             seg = seg[1:]
-        if seg and seg[0] not in ("cd", "echo", "export", "set"):
+        if seg and seg[0] not in ("cd", "echo", "export", "set", "for", "while", "if", "done", "fi", "true", ":"):
             prog = seg[0].split("/")[-1]
             rest = [t for t in seg[1:] if not t.startswith("-") and not t.startswith(("/", "."))]
             if rest and rest[0] in RUNNERS and len(rest) > 1:

@@ -27,7 +27,7 @@ _PATTERNS = [
     (r"(?i)((?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|private[_-]?key)[\"']?\s*(?:=|:|\bis\b)\s*)[\"']?[^\s\"',;]{6,}", True),
 ]
 _RX = [(re.compile(p), keep) for p, keep in _PATTERNS]
-_TOKEN = re.compile(r"[A-Za-z0-9+/_=-]{32,}")
+_TOKEN = re.compile(r"[A-Za-z0-9+_=-]{32,}")  # no "/": paths and URLs are not keys
 
 
 def _entropy(s):

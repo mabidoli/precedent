@@ -166,3 +166,29 @@ class AgainIsNotAlwaysACorrection(unittest.TestCase):
         from nsit import capture
         self.assertEqual("correction", capture.detect("you used npm again"))
         self.assertEqual("correction", capture.detect("npm again?!"))
+
+
+class ReplayFindings(unittest.TestCase):
+    """Phrasings found by replaying real prompt history (aggregate only, no quotes kept)."""
+
+    def test_standing_scope_openers_are_rules(self):
+        for t in ["whenever you touch the api, run the contract tests",
+                  "for future reference the staging db is read only",
+                  "Save this as a lesson: npm ci, not npm install",
+                  "from here on the changelog lives in docs/",
+                  "tests should only hit the local stack"]:
+            self.assertEqual(capture.detect(t), "decision", t)
+
+    def test_not_rules(self):
+        for t in ["I don't know why this fails, can you check",
+                  "wait until it finishes then tell me",
+                  "I don't think that's the file"]:
+            self.assertIsNone(capture.detect(t), t)
+
+    def test_long_task_text_is_not_a_weak_rule(self):
+        self.assertIsNone(capture.detect("Please do the migration because the old one broke. " * 15))
+
+    def test_loop_fingerprint_finds_the_real_command(self):
+        prog, sub, rest, flags = capture.fingerprint("for f in *.py; do python3 -m pytest $f; done")
+        self.assertEqual((prog, sub), ("python3", "pytest"))
+        self.assertNotIn("done", rest)

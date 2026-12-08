@@ -49,3 +49,11 @@ class ProseLines(unittest.TestCase):
         text = open(os.path.join(root, "CLAUDE.md")).read()
         self.assertEqual(1, text.count("test`."), text)
         self.assertNotIn("`npm test`", text)
+
+
+class PathsAreNotSecrets(unittest.TestCase):
+    def test_long_path_kept_key_scrubbed(self):
+        from nsit import redact
+        path = "see /home/dev/Code/some-very-long-project-name/src/components/AbCdEf1234567890xyz.tsx"
+        self.assertEqual(redact.scrub(path, None)[1], 0)
+        self.assertEqual(redact.scrub("key " + fake_key(), None)[1], 1)
