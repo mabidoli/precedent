@@ -76,3 +76,11 @@ class JudgeFindings(unittest.TestCase):
         it = _j.loads(nsit(root, "list", "--json").stdout)[0]
         self.assertEqual("db/migrations/**", it["applies"])
         self.assertEqual("", it["ends"])
+
+
+class DescriptionsAreNotRules(unittest.TestCase):
+    def test_description_line_is_not_listed(self):
+        root = make_project({"CLAUDE.md": "# shop\nA tiny shop.\nRun tests with `npm test`.\n"})
+        out = nsit(root, "list").stdout
+        self.assertNotIn("A tiny shop", out)
+        self.assertIn("npm test", out)

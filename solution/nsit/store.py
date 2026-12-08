@@ -169,12 +169,19 @@ def _frontmatter_paths(lines):
     return paths, i + 1
 
 
+_INSTRUCTION = re.compile(
+    r"^(?:please\s+)?(?:use|run|keep|put|add|write|call|prefer|avoid|never|always|don'?t|do|make|start|stop|"
+    r"check|ask|test|format|name|import|export|commit|push|deploy|install|build|update|remove|leave|follow|read)\b|"
+    r"\b(?:must|should|shall|never|always|don'?t|do not|only|instead|required?|need to|has to|have to)\b", re.I)
+
+
 def _is_prose_rule(ln):
     """A plain text line that can carry an instruction: not a heading, table, quote, marker or code fence."""
     t = ln.strip()
     if not t or t[0] in "#|>`<" or t.startswith("---") or ln.startswith((" ", "\t")):
         return False
-    return len(t.split()) >= 3
+    # A description ("A tiny shop.") is not an instruction: it needs an imperative or a must/never-style word.
+    return len(t.split()) >= 3 and bool(_INSTRUCTION.search(t))
 
 
 def parse_file(root, rel):
