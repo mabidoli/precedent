@@ -59,8 +59,10 @@ class Item:
         a = (self.applies or "").strip().lower()
         if a.startswith("task:"):
             return "task"
-        if a in ("", "everywhere", "all", "project"):
+        if a in ("", "everywhere", "all", "project", "global", "always", "any", "any task"):
             return "everywhere"
+        if " " in a and not any(c in a for c in "/*.,") or a in ("*", "**"):
+            return "everywhere"  # prose like "whole project" is not a path glob
         return "paths"
 
     def globs(self):
