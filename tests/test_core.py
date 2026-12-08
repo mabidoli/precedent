@@ -84,3 +84,11 @@ class DescriptionsAreNotRules(unittest.TestCase):
         out = nsit(root, "list").stdout
         self.assertNotIn("A tiny shop", out)
         self.assertIn("npm test", out)
+
+
+class OwnHeadersAreNotRules(unittest.TestCase):
+    def test_task_rules_header_is_not_an_item(self):
+        root = make_project()
+        nsit(root, "add", "Run tests with SHOP_ENV=test set.", "--why", "tests throw without it", "--source", "failed test run",
+             "--applies", "task: test")
+        self.assertNotIn("Brought up only", nsit(root, "list").stdout)

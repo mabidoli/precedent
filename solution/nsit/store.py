@@ -193,13 +193,15 @@ def parse_file(root, rel):
         return []
     paths, body_start = _frontmatter_paths(lines)
     items, i, in_code = [], body_start, False
+    # precedent's own files hold only its bullets; their header sentences are not rules
+    ours = rel.replace("\\", "/").startswith((".claude/precedent/", ".claude/rules/precedent-"))
     while i < len(lines):
         ln = lines[i]
         if ln.strip().startswith("```"):
             in_code = not in_code
         m = BULLET_RX.match(ln) if not in_code else None
         if not m or len(m.group(1)) > 0:
-            if not in_code and _is_prose_rule(ln):
+            if not in_code and not ours and _is_prose_rule(ln):
                 # a plain sentence the project wrote ("Run tests with `npm test`.") is an item too
                 it = Item(text=ln.strip(), file=rel, start=i, end=i + 1, paths=paths, managed=False)
                 it.id = foreign_id(it.text)
