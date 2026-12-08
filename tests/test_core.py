@@ -57,3 +57,22 @@ class PathsAreNotSecrets(unittest.TestCase):
         path = "see /home/dev/Code/some-very-long-project-name/src/components/AbCdEf1234567890xyz.tsx"
         self.assertEqual(redact.scrub(path, None)[1], 0)
         self.assertEqual(redact.scrub("key " + fake_key(), None)[1], 1)
+
+
+class JudgeFindings(unittest.TestCase):
+    """Defects the model judge found in the blind runs' kept files."""
+
+    def test_rules_about_precedent_itself_are_refused(self):
+        root = make_project()
+        r = nsit(root, "add", "precedent add requires --source or it exits with an error.", "--why", "x", "--source", "error")
+        self.assertEqual(2, r.returncode)
+
+    def test_no_invented_end_and_directory_scope_becomes_glob(self):
+        root = make_project({"db/migrations/0001.sql": "-- x\n"})
+        r = nsit(root, "add", "Every migration needs a down file.", "--why", "rollbacks", "--source", "chat",
+                 "--applies", "db/migrations", "--ends", "until the user changes it")
+        self.assertEqual(0, r.returncode, r.stderr)
+        import json as _j
+        it = _j.loads(nsit(root, "list", "--json").stdout)[0]
+        self.assertEqual("db/migrations/**", it["applies"])
+        self.assertEqual("", it["ends"])

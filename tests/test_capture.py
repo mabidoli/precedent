@@ -192,3 +192,11 @@ class ReplayFindings(unittest.TestCase):
         prog, sub, rest, flags = capture.fingerprint("for f in *.py; do python3 -m pytest $f; done")
         self.assertEqual((prog, sub), ("python3", "pytest"))
         self.assertNotIn("done", rest)
+
+
+class JudgeLostRules(unittest.TestCase):
+    def test_btw_and_portuguese_conventions_are_caught(self):
+        self.assertEqual("decision", capture.detect("add a clear command. new commands get listed in the README btw"))
+        self.assertEqual("decision", capture.detect("Em tests/integration precisamos do '# slow' na primeira linha, só lá."))
+        self.assertEqual("correction", capture.detect("para de editar generated/ na mão, já falei duas vezes."))
+        self.assertIsNone(capture.detect("vai até a pasta src e roda o build"))

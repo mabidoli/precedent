@@ -338,7 +338,9 @@ class Store:
             setattr(it, k, clean.replace("\n", " ").strip())
             removed += n
         it.when = it.when or today()
-        it.who = it.who or git_user(self.root)
+        if not it.who:  # nobody was named: say where the name comes from instead of passing it off as the speaker
+            gu = git_user(self.root)
+            it.who = "%s (git user)" % gu if gu and gu != "user" else "user"
         it.id = it.id or new_id(it.text)
         it.managed = True
         old = self.get(supersedes) if supersedes else None

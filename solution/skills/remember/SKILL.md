@@ -22,6 +22,11 @@ precedent add "<the rule, one imperative sentence>" \
 - **Scope it tightly.** A rule about one folder gets that folder's glob. A rule about a moment
   ("before committing", "when deploying") gets `task: commit`. Only project-wide rules are `everywhere`.
 - **Say when it ends** if the person tied it to an event ("until the redesign lands", "for this release").
+- **Keep the names and the reason** the person gave ("Tom's PR broke the lockfile"): they are the why.
+- **One-off is not a rule.** A workaround for this task only ("just this once", "for now") is not kept,
+  or is kept with `--ends`.
+- **A check must not catch the right way.** Test your `--match` regex against the allowed alternative
+  (`go test -short`, the correct file) before you add it.
 - **Replace, don't add.** If `precedent add` lists similar rules, decide: if the new one changes or contradicts
   an old one, rerun with `--supersedes <id>`. If it is genuinely different, rerun with `--force`.
   Lines the project wrote itself have ids too (`precedent list`), so you can supersede them.

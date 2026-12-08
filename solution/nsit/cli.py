@@ -13,6 +13,7 @@
 import argparse
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -21,11 +22,38 @@ from nsit import hygiene, redact  # noqa: E402
 from nsit.store import Item, Store  # noqa: E402
 
 
+# "until the user changes it" is true of every rule: it is not an end condition.
+_NO_END = re.compile(r"^\s*(?:until|unless)?\s*(?:the )?(?:user|person|team|someone|they|we)\s+(?:changes?|retires?|revokes?|"
+                     r"says? otherwise|decides? otherwise|updates?)\b|^\s*(?:never|none|n/?a|no end|permanent|forever|-)\s*$", re.I)
+
+
+def _clean_ends(ends):
+    return "" if not ends or _NO_END.search(ends) else ends
+
+
+def _clean_applies(root, applies):
+    """A bare directory as a scope matches no file: make it a glob of everything under it."""
+    if not applies:
+        return applies
+    out = []
+    for g in [x.strip() for x in applies.split(",")]:
+        if g and not any(c in g for c in "*?[") and ":" not in g and " " not in g \
+                and os.path.isdir(os.path.join(root, g.rstrip("/"))):
+            g = g.rstrip("/") + "/**"
+        out.append(g)
+    return ", ".join(out)
+
+
 def cmd_add(st, a):
     for k in ("why", "source"):
         if not getattr(a, k):
             print("precedent add: --%s is required (the grader of good memory asks why and where it came from)" % k, file=sys.stderr)
             return 2
+    if re.search(r"\bprecedent (?:add|retire|list|similar|broke|dismiss|scan)\b|--(?:why|source|supersedes)\b", a.text):
+        print("precedent add: that is about precedent's own CLI, not this project. Not kept.", file=sys.stderr)
+        return 2
+    a.ends = _clean_ends(a.ends)
+    a.applies = _clean_applies(st.root, a.applies)
     if not a.supersedes and not a.force:
         sim = hygiene.similar(st.items(), a.text)
         if sim:

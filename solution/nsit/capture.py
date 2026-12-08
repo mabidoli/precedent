@@ -22,7 +22,8 @@ DECISION_RX = re.compile(
 CORRECTION_RX = re.compile(
     r"(\bi (?:already )?(?:told|said|asked)\b|\bas i said\b|\byou\b[^.?!\n]{0,40}\bagain\b|\bnot again\b|\bagain\s*[?!]|\bno,\s*(?:use|it|that|we|don'?t)|"
     r"\bstop (?:doing|using|adding|writing)\b|\bthat'?s (?:wrong|not right|not what)\b|\bnot what i (?:asked|meant|said)\b|"
-    r"\bi (?:said|told you) (?:not|to)\b|\bwrong\b.*\b(?:use|should)\b)", re.I)
+    r"\bi (?:said|told you) (?:not|to)\b|\bwrong\b.*\b(?:use|should)\b|"
+    r"\bj[aá] (?:falei|disse|pedi)\b|\b(?:eu )?(?:te )?(?:falei|disse) (?:que|pra|para)\b|\bpara de\b)", re.I)
 
 # Strong cues mark a lasting rule; only these arm the end-of-turn check. Weak cues ("don't",
 # "because", "prefer"...) are as often one-off instructions for this turn ("don't go searching"),
@@ -32,7 +33,10 @@ STRONG_RX = re.compile(
     r"(?:asked|told|wants?|wanted) (?:us|me) to|let'?s (?:go with|stick)|use \S+ (?:not|instead of|rather than) \S+|"
     r"hold off|no more|stop using|rule is|policy is|should always|should only|must not|mustn'?t|remember (?:that|to)|"
     r"whenever|for future reference|from here on|(?:save|keep|add|note) (?:this|that|it) (?:as a (?:rule|lesson)|"
-    r"to (?:the|your) (?:instructions|rules|memory)))\b", re.I)
+    r"to (?:the|your) (?:instructions|rules|memory))|btw|by the way|fyi|heads up|for the record|"
+    # Portuguese, common in this kind of team chat
+    r"sempre|nunca|a partir de agora|daqui (?:pra|para) frente|combinamos|decidimos|precisamos|s[oó] (?:l[aá]|aqui|em)|"
+    r"n[aã]o (?:use|usa|edite|edita|mexa|mexe|fa[cç]a)|at[eé] que)\b", re.I)
 # Phrases that look like a cue but are not a rule.
 NOT_RULE_RX = re.compile(r"\b(?:don'?t|do not) (?:know|see|think|understand|remember|get it)\b|\bwait (?:un)?til\b", re.I)
 LONG_TASK = 600  # a long pasted task text is not a rule said in passing
@@ -165,6 +169,8 @@ def _on_failure(payload, ctx):
     if re.match(r"^Exit code \d+$", first.strip()) and len(lines) > 1:
         first = lines[1]
     err, _ = redact.scrub(first.strip()[:60], ctx.root)
+    if any(len(t) >= 6 and t in err for t in re.split(r"\s+", cmd)):
+        err = "(output not kept: it repeats the command)"
     meta = ctx.store.meta()
     rec = {"program": prog, "sub": sub, "rest": rest, "flags": flags, "error": err, "at": _now(),
            "session": payload.get("session_id", "")}
