@@ -154,3 +154,15 @@ class StopGate(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AgainIsNotAlwaysACorrection(unittest.TestCase):
+    def test_plain_again_is_not_a_correction(self):
+        from nsit import capture
+        self.assertNotEqual("correction", capture.detect("commit it again"))
+        self.assertNotEqual("correction", capture.detect("run the tests again please"))
+
+    def test_you_did_it_again_is(self):
+        from nsit import capture
+        self.assertEqual("correction", capture.detect("you used npm again"))
+        self.assertEqual("correction", capture.detect("npm again?!"))

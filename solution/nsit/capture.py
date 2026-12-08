@@ -20,7 +20,7 @@ DECISION_RX = re.compile(
     r"use \S+ (?:not|instead of|rather than) \S+|prefer|because|hold off|no more|stop using|"
     r"instead of|rule is|policy is|should always|must not|mustn'?t)\b", re.I)
 CORRECTION_RX = re.compile(
-    r"(\bi (?:already )?(?:told|said|asked)\b|\bas i said\b|\bagain\b|\bno,\s*(?:use|it|that|we|don'?t)|"
+    r"(\bi (?:already )?(?:told|said|asked)\b|\bas i said\b|\byou\b[^.?!\n]{0,40}\bagain\b|\bnot again\b|\bagain\s*[?!]|\bno,\s*(?:use|it|that|we|don'?t)|"
     r"\bstop (?:doing|using|adding|writing)\b|\bthat'?s (?:wrong|not right|not what)\b|\bnot what i (?:asked|meant|said)\b|"
     r"\bi (?:said|told you) (?:not|to)\b|\bwrong\b.*\b(?:use|should)\b)", re.I)
 

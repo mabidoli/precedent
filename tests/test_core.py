@@ -35,3 +35,17 @@ class Core(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ProseLines(unittest.TestCase):
+    def test_prose_instruction_is_an_item_and_can_be_superseded(self):
+        root = make_project({"CLAUDE.md": "# shop\nRun tests with `npm test`.\n\n## Notes\n| a | b |\n"})
+        out = nsit(root, "list").stdout
+        self.assertIn("npm test", out)
+        self.assertNotIn("| a |", out)
+        fid = [l.split()[0] for l in out.splitlines() if "npm test" in l][0]
+        r = nsit(root, "add", "Run tests with `pnpm test`.", "--why", "moved to pnpm", "--source", "chat", "--supersedes", fid)
+        self.assertEqual(0, r.returncode, r.stderr)
+        text = open(os.path.join(root, "CLAUDE.md")).read()
+        self.assertEqual(1, text.count("test`."), text)
+        self.assertNotIn("`npm test`", text)

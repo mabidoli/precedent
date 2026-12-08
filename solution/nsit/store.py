@@ -167,6 +167,14 @@ def _frontmatter_paths(lines):
     return paths, i + 1
 
 
+def _is_prose_rule(ln):
+    """A plain text line that can carry an instruction: not a heading, table, quote, marker or code fence."""
+    t = ln.strip()
+    if not t or t[0] in "#|>`<" or t.startswith("---") or ln.startswith((" ", "\t")):
+        return False
+    return len(t.split()) >= 3
+
+
 def parse_file(root, rel):
     path = os.path.join(root, rel)
     try:
@@ -182,6 +190,12 @@ def parse_file(root, rel):
             in_code = not in_code
         m = BULLET_RX.match(ln) if not in_code else None
         if not m or len(m.group(1)) > 0:
+            if not in_code and _is_prose_rule(ln):
+                # a plain sentence the project wrote ("Run tests with `npm test`.") is an item too
+                it = Item(text=ln.strip(), file=rel, start=i, end=i + 1, paths=paths, managed=False)
+                it.id = foreign_id(it.text)
+                it.applies = ",".join(paths) if paths else "everywhere"
+                items.append(it)
             i += 1
             continue
         text = m.group(2)
