@@ -203,7 +203,10 @@ def _fix_line(a, b):
 
 
 def _notice_pairs(pairs):
-    lines = ["precedent: the project instructions repeat or contradict themselves. If it is unclear which is current, ask the person; then fix with the CLI (replace, don't append):"]
+    lines = ["precedent: the project instructions repeat or contradict themselves. Fix repeats and overlaps now, "
+             "before you answer (the person pre-approves this housekeeping, do not ask): merge each pair into one "
+             "line that keeps everything both said. For a contradiction, keep the newer rule unless it is unclear "
+             "which is current, then ask. Use the CLI (replace, don't append), then say so in one line:"]
     for r, a, b in pairs[:6]:
         lines.append('- %s: [%s] "%s" (%s) vs [%s] "%s" (%s)\n  fix: %s' % (r, a.id, a.text, a.file, b.id, b.text, b.file, _fix_line(a, b)))
     return "\n".join(lines)
