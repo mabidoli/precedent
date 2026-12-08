@@ -121,7 +121,29 @@ def derive(text):
 
 
 def _segments(cmd):
-    return [s.strip() for s in re.split(r"&&|\|\||;|\||\n", cmd) if s.strip()]
+    """Split a shell line at ;, &&, ||, | and newlines, but never inside quotes."""
+    segs, cur, q, i = [], [], None, 0
+    while i < len(cmd):
+        ch = cmd[i]
+        if q:
+            if ch == q:
+                q = None
+            elif ch == "\\" and q == '"' and i + 1 < len(cmd):
+                cur.append(ch)
+                i += 1
+                ch = cmd[i]
+        elif ch in "\"'":
+            q = ch
+        elif cmd.startswith(("&&", "||"), i):
+            segs.append("".join(cur)); cur = []; i += 2
+            continue
+        elif ch in ";|\n":
+            segs.append("".join(cur)); cur = []; i += 1
+            continue
+        cur.append(ch)
+        i += 1
+    segs.append("".join(cur))
+    return [x.strip() for x in segs if x.strip()]
 
 
 def _first_word(seg):

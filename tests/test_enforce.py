@@ -151,3 +151,12 @@ class Enforce(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class QuotedSeparators(unittest.TestCase):
+    """Demo take 3: a `;` inside the rule text of `precedent add` split the command and got it blocked."""
+
+    def test_semicolon_inside_quotes_does_not_split(self):
+        from nsit.enforce import _segments
+        segs = _segments('precedent add "Do not use x; follow y." --why "a|b" && npm test')
+        self.assertEqual(['precedent add "Do not use x; follow y." --why "a|b"', "npm test"], segs)
