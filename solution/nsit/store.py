@@ -3,18 +3,18 @@
 Markdown is the single source of truth. Every hook run parses it fresh. Three places:
 
   CLAUDE.md                    items that apply everywhere (and every bullet the project wrote itself)
-  .claude/rules/nsit-*.md      items for certain paths, with `paths:` frontmatter, so Claude Code
+  .claude/rules/precedent-*.md      items for certain paths, with `paths:` frontmatter, so Claude Code
                                loads them only when working on matching files
-  .claude/nsit/task-rules.md   items for a task or moment ("when committing"); not auto-loaded,
+  .claude/precedent/task-rules.md   items for a task or moment ("when committing"); not auto-loaded,
                                the plugin brings them up when the task comes up
 
 One item is two lines:
 
-  - Use pnpm, not npm. <!-- nsit:3f2a -->
+  - Use pnpm, not npm. <!-- precedent:3f2a -->
     why: lockfile is pnpm-lock.yaml · who: Ana · when: 2026-12-07 · source: chat, "we moved to pnpm" · applies: everywhere
 
 Bullets the project wrote itself (no nsit id) are items too ("foreign"), so they can be replaced
-in place and enforced. The only other state is .claude/nsit/meta.json: counters, matchers,
+in place and enforced. The only other state is .claude/precedent/meta.json: counters, matchers,
 pending candidates and the retired log. Nothing raw (commands, output, prompts) is stored there.
 """
 import datetime
@@ -31,10 +31,10 @@ from . import redact
 
 META_KEYS = ("why", "who", "when", "source", "applies", "ends")
 SEP = " · "
-BLOCK_START = "<!-- nsit:start -->"
-BLOCK_END = "<!-- nsit:end -->"
-BLOCK_TITLE = "## Agreed in this project (kept by never-say-it-twice)"
-ID_RX = re.compile(r"\s*<!-- nsit:([0-9a-f]{4,8}) -->\s*$")
+BLOCK_START = "<!-- precedent:start -->"
+BLOCK_END = "<!-- precedent:end -->"
+BLOCK_TITLE = "## Agreed in this project (kept by precedent)"
+ID_RX = re.compile(r"\s*<!-- precedent:([0-9a-f]{4,8}) -->\s*$")
 BULLET_RX = re.compile(r"^(\s*)[-*] (.+)$")
 
 
@@ -85,7 +85,7 @@ class Item:
             v = getattr(self, k)
             if v:
                 meta.append("%s: %s" % (k, v))
-        return ["- %s <!-- nsit:%s -->" % (self.text, self.id), "  " + SEP.join(meta)]
+        return ["- %s <!-- precedent:%s -->" % (self.text, self.id), "  " + SEP.join(meta)]
 
     def short(self):
         """One line for injected context."""
@@ -224,7 +224,7 @@ def parse_file(root, rel):
 class Store:
     def __init__(self, root=None):
         self.root = root or project_root()
-        self.meta_path = os.path.join(self.root, ".claude", "nsit", "meta.json")
+        self.meta_path = os.path.join(self.root, ".claude", "precedent", "meta.json")
         self._meta = None
 
     # ---------- reading ----------
@@ -234,7 +234,7 @@ class Store:
             out.append("CLAUDE.md")
         for p in sorted(glob.glob(os.path.join(self.root, ".claude", "rules", "*.md"))):
             out.append(os.path.relpath(p, self.root))
-        tr = os.path.join(".claude", "nsit", "task-rules.md")
+        tr = os.path.join(".claude", "precedent", "task-rules.md")
         if os.path.exists(os.path.join(self.root, tr)):
             out.append(tr)
         return out
@@ -295,9 +295,9 @@ class Store:
     def _target_file(self, it):
         k = it.kind()
         if k == "task":
-            return os.path.join(".claude", "nsit", "task-rules.md")
+            return os.path.join(".claude", "precedent", "task-rules.md")
         if k == "paths":
-            return os.path.join(".claude", "rules", "nsit-%s.md" % _slug(it.globs()[0]))
+            return os.path.join(".claude", "rules", "precedent-%s.md" % _slug(it.globs()[0]))
         return "CLAUDE.md"
 
     def _insert(self, it):
@@ -305,9 +305,9 @@ class Store:
         lines = self._read_lines(rel)
         k = it.kind()
         if k == "paths" and not lines:
-            lines = ["---", "paths:"] + ['  - "%s"' % g for g in it.globs()] + ["---", "# Rules for %s (kept by never-say-it-twice)" % ", ".join(it.globs()), ""]
+            lines = ["---", "paths:"] + ['  - "%s"' % g for g in it.globs()] + ["---", "# Rules for %s (kept by precedent)" % ", ".join(it.globs()), ""]
         elif k == "task" and not lines:
-            lines = ["# Task rules (kept by never-say-it-twice)", "", "Brought up only when the task named in `applies: task:` comes up.", ""]
+            lines = ["# Task rules (kept by precedent)", "", "Brought up only when the task named in `applies: task:` comes up.", ""]
         if rel == "CLAUDE.md":
             if BLOCK_START not in lines:
                 if lines and lines[-1].strip():
@@ -325,7 +325,7 @@ class Store:
         if 0 <= it.start < it.end <= len(lines):
             del lines[it.start:it.end]
             self._write_lines(it.file, lines)
-            if it.file.startswith(os.path.join(".claude", "rules", "nsit-")) and not parse_file(self.root, it.file):
+            if it.file.startswith(os.path.join(".claude", "rules", "precedent-")) and not parse_file(self.root, it.file):
                 os.remove(os.path.join(self.root, it.file))
 
     def add(self, it, supersedes=None):

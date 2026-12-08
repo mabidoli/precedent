@@ -1,7 +1,7 @@
 """Lane: scope (job 3): a rule applies only where it belongs. See nsit/hook.py for the contract.
 
-Path rules load natively (.claude/rules/nsit-*.md with `paths:`), so this lane only counts their
-hits. Task rules (`applies: task: commit`) live in .claude/nsit/task-rules.md, which Claude Code
+Path rules load natively (.claude/rules/precedent-*.md with `paths:`), so this lane only counts their
+hits. Task rules (`applies: task: commit`) live in .claude/precedent/task-rules.md, which Claude Code
 does not load: this lane brings them up when the task comes up, once per session.
 """
 import os
@@ -51,7 +51,7 @@ def _bring_up(ctx, items):
         out.append(it.short())
     if not out:
         return None
-    return {"context": "never-say-it-twice: rules for this task:\n" + "\n".join("- " + o for o in out)}
+    return {"context": "precedent: rules for this task:\n" + "\n".join("- " + o for o in out)}
 
 
 def _task_items(ctx):

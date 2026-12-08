@@ -105,7 +105,7 @@ class Lifecycle(unittest.TestCase):
         add(root, "Do not touch src/checkout.", "branch redesign merged")
         add(root, "Other rule.", "after release 2.0")
         out = self.prompt(root, "the redesign got merged this morning, clean up checkout")
-        self.assertIn("nsit retire", out)
+        self.assertIn("precedent retire", out)
         self.assertIn("Do not touch", out)
         self.assertNotIn("Other rule", out)
         self.assertIn("Other rule", self.prompt(root, "we shipped 2.0 yesterday"))

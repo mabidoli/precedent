@@ -29,9 +29,9 @@ from nsit import store as store_mod  # noqa: E402
 LANES = ("lifecycle", "scope", "hygiene", "enforce", "capture")
 CONTEXT_CAP = 9000
 
-STANDING = """never-say-it-twice is on: it keeps this project's agreements in CLAUDE.md, .claude/rules/nsit-*.md and .claude/nsit/task-rules.md.
-When the person states a decision, a rule, a preference or a correction (even in passing), or when a failure teaches you how the project really works, record it with the `nsit add` command before you end your turn (see the never-say-it-twice:remember skill for the fields). Say who said it, why, where it applies and when it ends. Never put a secret (.env value, key, token, password) in it.
-To change an existing rule, supersede it (`nsit add ... --supersedes <id>`) instead of adding a contradicting line."""
+STANDING = """precedent is on: it keeps this project's agreements in CLAUDE.md, .claude/rules/precedent-*.md and .claude/precedent/task-rules.md.
+When the person states a decision, a rule, a preference or a correction (even in passing), or when a failure teaches you how the project really works, record it with the `precedent add` command before you end your turn (see the precedent:remember skill for the fields). Say who said it, why, where it applies and when it ends. Never put a secret (.env value, key, token, password) in it.
+To change an existing rule, supersede it (`precedent add ... --supersedes <id>`) instead of adding a contradicting line."""
 
 
 class Ctx:
@@ -58,13 +58,13 @@ def _dump(event, payload):
 
 
 def is_nsit_command(cmd):
-    """True for a plain `nsit ...` call with no shell operators: safe to auto-allow."""
+    """True for a plain `precedent ...` call with no shell operators: safe to auto-allow."""
     try:
         lex = shlex.shlex(cmd, posix=True, punctuation_chars=True)
         toks = list(lex)
     except ValueError:
         return False
-    return bool(toks) and toks[0] == "nsit" and not any(t and set(t) <= set(";&|<>()") for t in toks[1:])
+    return bool(toks) and toks[0] == "precedent" and not any(t and set(t) <= set(";&|<>()") for t in toks[1:])
 
 
 def core(event, payload, ctx):
@@ -89,7 +89,7 @@ def run(event, payload):
             if os.environ.get("NSIT_DEBUG"):
                 raise
             r = None
-            sys.stderr.write("nsit %s: %s\n" % (name, e))
+            sys.stderr.write("precedent %s: %s\n" % (name, e))
         if r:
             results.append(r)
     if ctx.store._meta is not None:
@@ -119,7 +119,7 @@ def merge(event, results):
             out["permissionDecisionReason"] = "\n".join(deny)
         elif allow:
             out["permissionDecision"] = "allow"
-            out["permissionDecisionReason"] = "never-say-it-twice CLI"
+            out["permissionDecisionReason"] = "precedent CLI"
     if text and event in ("SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "PostToolUseFailure"):
         out["additionalContext"] = text
     return {"hookSpecificOutput": out} if len(out) > 1 else None

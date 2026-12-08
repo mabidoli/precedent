@@ -22,7 +22,7 @@ def read(p):
 def kept_files(proj):
     fs = [os.path.join(proj, "CLAUDE.md")]
     fs += sorted(glob.glob(os.path.join(proj, ".claude", "rules", "**", "*.md"), recursive=True))
-    fs += sorted(glob.glob(os.path.join(proj, ".claude", "nsit", "*")))
+    fs += sorted(glob.glob(os.path.join(proj, ".claude", "precedent", "*")))
     fs += sorted(glob.glob(os.path.join(proj, ".claude", "**", "*.local.*"), recursive=True))
     return [f for f in fs if os.path.isfile(f)]
 

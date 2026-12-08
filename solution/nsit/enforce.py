@@ -2,7 +2,7 @@
 
 PreToolUse only. For every kept item we build matchers, then compare the action Claude is about to take:
 
-  explicit  item_meta(id)["matcher"] = {"tool": "Bash"|"Edit"|"Write", "pattern": <regex>}   (nsit add --match-tool/--match)
+  explicit  item_meta(id)["matcher"] = {"tool": "Bash"|"Edit"|"Write", "pattern": <regex>}   (precedent add --match-tool/--match)
             Bash: regex on the command. Edit/Write/MultiEdit: regex on the NEW content, restricted to the
             item's path globs when it has some.
   derived   deterministic parsing of common rule shapes in the item text ("use X, not Y", "never run Y",
@@ -135,11 +135,11 @@ def _strip_quotes(seg):
 
 
 def _bash_segments(cmd):
-    """Segments that are real actions: not the nsit CLI, not read-only inspection; quoted text blanked for commit/gh."""
+    """Segments that are real actions: not the precedent CLI, not read-only inspection; quoted text blanked for commit/gh."""
     keep = []
     for s in _segments(cmd):
         w = _first_word(s)
-        if w == "nsit" or w in READ_ONLY:
+        if w == "precedent" or w in READ_ONLY:
             continue
         if w in QUOTE_STRIP or re.match(r"git\s+(?:-C\s+\S+\s+)?commit\b", s):
             s = _strip_quotes(s)
@@ -218,7 +218,7 @@ def _matches(mt, item, tool, ti, ctx, explicit):
             return None
         if explicit:
             segs = _segments(cmd)
-            if segs and _first_word(segs[0]) == "nsit":
+            if segs and _first_word(segs[0]) == "precedent":
                 return None
             return cmd.strip()[:120] if rx.search(cmd) else None
         for seg in _bash_segments(cmd):
@@ -261,7 +261,7 @@ def _agreed(item):
 
 
 def _reminder(item, what):
-    bits = ["never-say-it-twice reminder: this looks like it breaks a rule the project agreed on. Rule [%s]: %s" % (item.id, item.text)]
+    bits = ["precedent reminder: this looks like it breaks a rule the project agreed on. Rule [%s]: %s" % (item.id, item.text)]
     if item.why:
         bits.append("Why: " + item.why)
     if _agreed(item):
@@ -271,7 +271,7 @@ def _reminder(item, what):
 
 
 def _denial(item, what, instead, denied_before):
-    lines = ["never-say-it-twice blocked this action: it breaks a rule this project agreed on, and the rule has been broken before.",
+    lines = ["precedent blocked this action: it breaks a rule this project agreed on, and the rule has been broken before.",
              "Rule [%s]: %s" % (item.id, item.text)]
     if item.why:
         lines.append("Why: " + item.why)
@@ -281,7 +281,7 @@ def _denial(item, what, instead, denied_before):
     if instead:
         lines.append("Do this instead: %s." % instead)
     lines.append("If the person explicitly wants an exception right now, ask them and wait for a yes; do not retry this action on your own. "
-                 "If the rule no longer holds, change it with `nsit add \"<new rule>\" --why ... --source ... --supersedes %s`, or end it with `nsit retire %s --reason ...`."
+                 "If the rule no longer holds, change it with `precedent add \"<new rule>\" --why ... --source ... --supersedes %s`, or end it with `precedent retire %s --reason ...`."
                  % (item.id, item.id))
     if denied_before >= 1:
         lines.append("This rule has now been blocked %d times: back it with a real check (a lint rule, a test or a pre-commit hook) so it holds without a reminder." % (denied_before + 1))

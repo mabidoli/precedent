@@ -1,5 +1,5 @@
 {
-  "name": "never-say-it-twice",
+  "name": "precedent",
   "version": "0.1.0",
-  "description": "My entry for the Never say it twice challenge."
+  "description": "Project memory for Claude Code: keeps what was agreed (who, when, why, where it applies, when it ends), retires rules whose time is up, brings a rule up only where it belongs, learns from failures, replaces instead of appending, and blocks a rule that keeps being broken."
 }

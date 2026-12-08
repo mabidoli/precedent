@@ -1,7 +1,7 @@
 """Lane: hygiene (job 5): replace an outdated line instead of adding one that contradicts it;
 no duplicates; short files. See nsit/hook.py for the contract.
 
-  similar(items, text)   same-subject rules (near duplicates AND contradictions) for `nsit add`
+  similar(items, text)   same-subject rules (near duplicates AND contradictions) for `precedent add`
   contradicts(a, b)      same subject, opposite polarity or different value
   handle()               SessionStart: one notice about duplicates, contradictions, length and
                          never-used rules. PreToolUse Edit/Write on CLAUDE.md or .claude/rules:
@@ -189,11 +189,11 @@ def find_pairs(items):
 
 def _fix_line(a, b):
     keep, drop = (a, b) if a.managed or not b.managed else (b, a)
-    return 'nsit add "<merged rule>" --why "..." --source "..." --supersedes %s, then nsit retire %s --reason "merged"' % (keep.id, drop.id)
+    return 'precedent add "<merged rule>" --why "..." --source "..." --supersedes %s, then precedent retire %s --reason "merged"' % (keep.id, drop.id)
 
 
 def _notice_pairs(pairs):
-    lines = ["never-say-it-twice: the project instructions repeat or contradict themselves. If it is unclear which is current, ask the person; then fix with the CLI (replace, don't append):"]
+    lines = ["precedent: the project instructions repeat or contradict themselves. If it is unclear which is current, ask the person; then fix with the CLI (replace, don't append):"]
     for r, a, b in pairs[:6]:
         lines.append('- %s: [%s] "%s" (%s) vs [%s] "%s" (%s)\n  fix: %s' % (r, a.id, a.text, a.file, b.id, b.text, b.file, _fix_line(a, b)))
     return "\n".join(lines)
@@ -220,7 +220,7 @@ def _session_notices(ctx):
     except OSError:
         nlines = 0
     if nlines > LINE_BUDGET or len(managed) > ITEM_BUDGET:
-        notes.append("never-say-it-twice: CLAUDE.md is %d lines and holds %d kept rules (budget ~%d lines, ~%d rules). Long instruction files get ignored: merge related rules (`nsit add ... --supersedes <id>`) or retire ones that no longer apply (`nsit retire <id> --reason ...`)."
+        notes.append("precedent: CLAUDE.md is %d lines and holds %d kept rules (budget ~%d lines, ~%d rules). Long instruction files get ignored: merge related rules (`precedent add ... --supersedes <id>`) or retire ones that no longer apply (`precedent retire <id> --reason ...`)."
                      % (nlines, len(managed), LINE_BUDGET, ITEM_BUDGET))
     unused = []
     for it in managed:
@@ -228,7 +228,7 @@ def _session_notices(ctx):
                 and _sessions_since(ctx, it.when) >= UNUSED_SESSIONS:
             unused.append(it)
     if unused:
-        notes.append("never-say-it-twice: these scoped rules were never brought up in %d+ sessions. Ask the person whether they still apply, else `nsit retire <id> --reason \"never used\"`:\n" % UNUSED_SESSIONS
+        notes.append("precedent: these scoped rules were never brought up in %d+ sessions. Ask the person whether they still apply, else `precedent retire <id> --reason \"never used\"`:\n" % UNUSED_SESSIONS
                      + "\n".join("- [%s] %s (applies: %s)" % (i.id, i.text, i.applies) for i in unused[:5]))
     return notes
 
@@ -284,10 +284,10 @@ def _guard_edit(payload, ctx):
                 hits.append((r, line, it))
     if not hits:
         return None
-    msg = ["never-say-it-twice: not written. Replace, don't append:"]
+    msg = ["precedent: not written. Replace, don't append:"]
     for r, line, it in hits[:4]:
         msg.append('- new line "%s" %s [%s] "%s" (%s)' % (line, "contradicts" if r == "contradiction" else "duplicates", it.id, it.text, it.file))
-    msg.append('Run `nsit add "<the current rule>" --why "..." --source "..." --supersedes %s` instead (it replaces the old line in place). If both really hold, `nsit add ... --force`.' % hits[0][2].id)
+    msg.append('Run `precedent add "<the current rule>" --why "..." --source "..." --supersedes %s` instead (it replaces the old line in place). If both really hold, `precedent add ... --force`.' % hits[0][2].id)
     return {"deny": "\n".join(msg)}
 
 

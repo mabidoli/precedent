@@ -11,7 +11,7 @@ def pre(root, p):
 
 
 def meta(root):
-    with open(os.path.join(root, ".claude/nsit/meta.json")) as f:
+    with open(os.path.join(root, ".claude/precedent/meta.json")) as f:
         return json.load(f)
 
 
@@ -53,8 +53,8 @@ class Enforce(unittest.TestCase):
         second = pre(root, bash(root, "npm install lodash"))
         self.assertEqual("deny", decision(second))
         reason = second["hookSpecificOutput"]["permissionDecisionReason"]
-        self.assertIn("nsit add", reason)
-        self.assertIn("nsit retire", reason)
+        self.assertIn("precedent add", reason)
+        self.assertIn("precedent retire", reason)
         self.assertIn("pnpm", reason)
         self.assertIn("ask", reason)
         self.assertNotIn("lint rule", reason)  # first denial: no check suggestion yet
@@ -126,10 +126,10 @@ class Enforce(unittest.TestCase):
         root = make_project({"CLAUDE.md": "# x\n- Use `pnpm`, not `npm`.\n- Never push to main.\n"})
         iid = item_id(root, "pnpm")
         nsit(root, "broke", iid)
-        out = pre(root, bash(root, 'nsit add "Do not use npm ever" --why w --source s --force'))
+        out = pre(root, bash(root, 'precedent add "Do not use npm ever" --why w --source s --force'))
         self.assertEqual("allow", decision(out))
-        self.assertEqual("allow", decision(pre(root, bash(root, "nsit retire %s --reason npm" % iid))))
-        self.assertNotEqual("deny", decision(pre(root, bash(root, "nsit list && git status"))))
+        self.assertEqual("allow", decision(pre(root, bash(root, "precedent retire %s --reason npm" % iid))))
+        self.assertNotEqual("deny", decision(pre(root, bash(root, "precedent list && git status"))))
 
     def test_breaks_persist_across_processes(self):
         root = make_project({"CLAUDE.md": "# x\n- Use `pnpm`, not `npm`.\n"})

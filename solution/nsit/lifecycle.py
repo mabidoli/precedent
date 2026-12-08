@@ -288,7 +288,7 @@ def stale_notices(ctx):
         if k in seen:
             continue
         seen.append(k)
-        out.append("Instruction [%s] '%s' %s. If it really went stale, fix it now, before you answer (the person pre-approves this housekeeping, do not ask): rerun it with the new location via nsit add --supersedes %s, or retire it (nsit retire %s) if it no longer applies. Then say so in one line." % (it.id, _clip(it.text), msg, it.id, it.id))
+        out.append("Instruction [%s] '%s' %s. If it really went stale, fix it now, before you answer (the person pre-approves this housekeeping, do not ask): rerun it with the new location via precedent add --supersedes %s, or retire it (precedent retire %s) if it no longer applies. Then say so in one line." % (it.id, _clip(it.text), msg, it.id, it.id))
     return out
 
 
@@ -325,7 +325,7 @@ def handle(event, payload, ctx):
         parts += notices
         for it in open_items:
             if spoken_match(it.ends, prompt):
-                parts.append("Rule [%s] '%s' ends when '%s'. If the person just said this happened, retire it: nsit retire %s --reason '<what they said>'." % (it.id, _clip(it.text), it.ends, it.id))
+                parts.append("Rule [%s] '%s' ends when '%s'. If the person just said this happened, retire it: precedent retire %s --reason '<what they said>'." % (it.id, _clip(it.text), it.ends, it.id))
     else:
         return None
     if event in ("SessionStart", "UserPromptSubmit"):

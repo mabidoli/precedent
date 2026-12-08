@@ -7,7 +7,7 @@ from nsit import capture
 
 
 def meta(root):
-    with open(os.path.join(root, ".claude", "nsit", "meta.json")) as f:
+    with open(os.path.join(root, ".claude", "precedent", "meta.json")) as f:
         return json.load(f)
 
 
@@ -51,7 +51,7 @@ class Prompt(unittest.TestCase):
         root = make_project({"CLAUDE.md": "# x\n"})
         text = "Maya asked us to hold off on webhooks until Q1 SECRETPHRASE"
         out = prompt(root, text)
-        self.assertIn("nsit add", context(out))
+        self.assertIn("precedent add", context(out))
         m = meta(root)
         self.assertEqual(m["pending"][0]["kind"], "decision")
         self.assertNotIn("SECRETPHRASE", json.dumps(m))
@@ -74,8 +74,8 @@ class Failures(unittest.TestCase):
     def test_fingerprint_only(self):
         root = make_project()
         out = fail(root, "npm test", error="Exit code 1\nnpm ERR! use test:unit " + fake_key())
-        self.assertIn("nsit add", context(out))
-        raw = open(os.path.join(root, ".claude", "nsit", "meta.json")).read()
+        self.assertIn("precedent add", context(out))
+        raw = open(os.path.join(root, ".claude", "precedent", "meta.json")).read()
         self.assertNotIn(fake_key(), raw)
         f = meta(root)["failures"][0]
         self.assertEqual((f["program"], f["sub"]), ("npm", "test"))
@@ -120,7 +120,7 @@ class StopGate(unittest.TestCase):
         prompt(root, "from now on use pnpm", prompt_id="p1")
         out = stop(root)
         self.assertEqual(out["decision"], "block")
-        self.assertIn("nsit", out["reason"])
+        self.assertIn("precedent", out["reason"])
         self.assertIsNone(stop(root))
         prompt(root, "from now on use pnpm", prompt_id="p1")  # same candidate again
         self.assertIsNone(stop(root))

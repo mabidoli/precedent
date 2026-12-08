@@ -59,7 +59,7 @@ class Corpus(unittest.TestCase):
         root = make_project()
         nsit(root, "add", "Cents only.", "--why", "w", "--source", "s", "--applies", "src/checkout/**")
         import json, os
-        mp = os.path.join(root, ".claude/nsit/meta.json")
+        mp = os.path.join(root, ".claude/precedent/meta.json")
         m = json.load(open(mp))
         m["sessions"] = {"s%d" % i: {"injected": [], "started": "2999-01-01T00:00:00"} for i in range(6)}
         for it_ in m["items"].values():

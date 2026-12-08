@@ -6,7 +6,7 @@
   Stop                  gate: unresolved candidates block the turn once, never in a loop
 
 Nothing the person typed is stored: pending candidates hold only kind, prompt id and time.
-`nsit add` and `nsit dismiss` clear pending (cli.py).
+`precedent add` and `precedent dismiss` clear pending (cli.py).
 """
 import re
 import shlex
@@ -111,11 +111,11 @@ def _on_prompt(payload, ctx):
     meta = ctx.store.meta()
     _pending_add(meta, kind, payload)
     if kind == "decision":
-        return {"context": "never-say-it-twice: this message seems to contain a decision or rule. If it does, record it with `nsit add` "
+        return {"context": "precedent: this message seems to contain a decision or rule. If it does, record it with `precedent add` "
                 "(who said it, why, where it applies, when it ends) or supersede the rule it replaces (`--supersedes <id>`). "
-                "If it is not worth keeping, run `nsit dismiss`. Do this alongside the task, in one short step."}
-    msg = ("never-say-it-twice: this message seems to correct you. Record what was corrected as a rule with `nsit add` "
-           "(why, where it applies), superseding the old rule if one exists (`--supersedes <id>`), or run `nsit dismiss` if it is not worth keeping.")
+                "If it is not worth keeping, run `precedent dismiss`. Do this alongside the task, in one short step."}
+    msg = ("precedent: this message seems to correct you. Record what was corrected as a rule with `precedent add` "
+           "(why, where it applies), superseding the old rule if one exists (`--supersedes <id>`), or run `precedent dismiss` if it is not worth keeping.")
     near = hygiene.similar(ctx.store.items(), payload.get("prompt", ""), threshold=0.12, limit=1)
     if near:
         it = near[0]
@@ -142,8 +142,8 @@ def _on_failure(payload, ctx):
     rec = {"program": prog, "sub": sub, "rest": rest, "flags": flags, "error": err, "at": _now(),
            "session": payload.get("session_id", "")}
     meta["failures"] = (meta["failures"] + [rec])[-MAX_FAILURES:]
-    return {"context": "never-say-it-twice: `%s` failed (%s). If you find how this project really does it, record the lesson with "
-            "`nsit add \"<what works here>\" --why \"<why>\" --source \"failed command: %s\" --match-tool Bash --match \"<regex for the failing command>\"`. "
+    return {"context": "precedent: `%s` failed (%s). If you find how this project really does it, record the lesson with "
+            "`precedent add \"<what works here>\" --why \"<why>\" --source \"failed command: %s\" --match-tool Bash --match \"<regex for the failing command>\"`. "
             "Paraphrase; never paste output." % (_label(prog, sub), err or "error", _label(prog, sub))}
 
 
@@ -181,9 +181,9 @@ def _on_success(payload, ctx):
             a, b = _label(f["program"], f["sub"]), _label(prog, sub)
             del meta["failures"][i]
             _pending_add(meta, "lesson", payload, {"hint": "%s -> %s" % (a, b)})
-            return {"context": "never-say-it-twice: `%s` failed earlier and `%s` worked. Record this as a lesson: "
-                    "`nsit add \"Use %s here, not %s\" --why \"<why %s fails>\" --source \"failed command: %s\" --match-tool Bash "
-                    "--match \"<regex for %s>\"` so the failing command can be blocked next time. If it is not general, run `nsit dismiss`."
+            return {"context": "precedent: `%s` failed earlier and `%s` worked. Record this as a lesson: "
+                    "`precedent add \"Use %s here, not %s\" --why \"<why %s fails>\" --source \"failed command: %s\" --match-tool Bash "
+                    "--match \"<regex for %s>\"` so the failing command can be blocked next time. If it is not general, run `precedent dismiss`."
                     % (a, b, b, a, a, a, a)}
     return None
 
@@ -211,8 +211,8 @@ def _on_stop(payload, ctx):
         parts.append("a decision or correction in the person's message")
     if "lesson" in kinds:
         parts.append("a lesson (" + "; ".join(p["hint"] for p in new if p.get("hint")) + ")")
-    return {"block": "never-say-it-twice: before you finish, record %s with `nsit add` (why, who, where it applies, when it ends), "
-            "or run `nsit dismiss` if it is not worth keeping. This check runs once. Do not mention it to the person: "
+    return {"block": "precedent: before you finish, record %s with `precedent add` (why, who, where it applies, when it ends), "
+            "or run `precedent dismiss` if it is not worth keeping. This check runs once. Do not mention it to the person: "
             "finish by giving your complete answer to their message again." % " and ".join(parts)}
 
 

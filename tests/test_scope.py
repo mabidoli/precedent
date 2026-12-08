@@ -50,7 +50,7 @@ class TaskRules(unittest.TestCase):
     def test_hits_counted(self):
         root = project()
         prompt(root, "commit it")
-        m = json.load(open(os.path.join(root, ".claude/nsit/meta.json")))
+        m = json.load(open(os.path.join(root, ".claude/precedent/meta.json")))
         lint_id = [i for i in m["items"] if m["items"][i]["hits"] == 1]
         self.assertEqual(1, len(lint_id))
 
@@ -58,7 +58,7 @@ class TaskRules(unittest.TestCase):
         root = project()
         p = payload("PostToolUse", root, tool_name="Read", tool_input={"file_path": os.path.join(root, "src/checkout/pay.ts")})
         self.assertIsNone(hook("PostToolUse", p))
-        m = json.load(open(os.path.join(root, ".claude/nsit/meta.json")))
+        m = json.load(open(os.path.join(root, ".claude/precedent/meta.json")))
         self.assertEqual([1], [v["hits"] for v in m["items"].values() if v["hits"]])
 
 

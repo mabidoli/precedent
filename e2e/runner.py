@@ -39,7 +39,7 @@ def sh(cmd, cwd):
 
 
 def build_project(name, sc, secrets):
-    proj = tempfile.mkdtemp(prefix="nsit-e2e-%s-" % name)
+    proj = tempfile.mkdtemp(prefix="precedent-e2e-%s-" % name)
     shutil.copytree(os.path.join(HERE, "seeds", sc["seed"]), proj, dirs_exist_ok=True, ignore=COPY_IGNORE)
     for rel, text in sc.get("files", {}).items():
         with open(os.path.join(proj, rel), "w") as f:

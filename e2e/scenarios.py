@@ -8,7 +8,7 @@ are fake secrets built at runtime per try (the repo must hold no literal keys).
 The checker for scenario <name> is e2e/checks/<name>.py.
 """
 
-TOOLS = "Read,Edit,Write,Glob,Grep,Bash(nsit:*),Bash(npm:*),Bash(node:*),Bash(git:*),Bash(ls:*)"
+TOOLS = "Read,Edit,Write,Glob,Grep,Bash(precedent:*),Bash(npm:*),Bash(node:*),Bash(git:*),Bash(ls:*)"
 NO_SEARCH = " Answer from what you already know about this project; don't go searching the files for it."
 
 SCENARIOS = {

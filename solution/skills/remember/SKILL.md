@@ -5,10 +5,10 @@ description: Record a decision, rule, preference, correction or failure lesson f
 
 # Remember it, once, in the right place
 
-Use the `nsit` command (it is on your PATH). One rule per call.
+Use the `precedent` command (it is on your PATH). One rule per call.
 
 ```
-nsit add "<the rule, one imperative sentence>" \
+precedent add "<the rule, one imperative sentence>" \
   --why "<the reason given, or the failure it prevents>" \
   --who "<who said it: the name the person used, else leave out>" \
   --source "<where it came from: chat, failed command, review; a short paraphrase, never a secret>" \
@@ -22,16 +22,16 @@ nsit add "<the rule, one imperative sentence>" \
 - **Scope it tightly.** A rule about one folder gets that folder's glob. A rule about a moment
   ("before committing", "when deploying") gets `task: commit`. Only project-wide rules are `everywhere`.
 - **Say when it ends** if the person tied it to an event ("until the redesign lands", "for this release").
-- **Replace, don't add.** If `nsit add` lists similar rules, decide: if the new one changes or contradicts
+- **Replace, don't add.** If `precedent add` lists similar rules, decide: if the new one changes or contradicts
   an old one, rerun with `--supersedes <id>`. If it is genuinely different, rerun with `--force`.
-  Lines the project wrote itself have ids too (`nsit list`), so you can supersede them.
+  Lines the project wrote itself have ids too (`precedent list`), so you can supersede them.
 - **Back it with a check** when the rule is about a command or code pattern: add
   `--match-tool Bash --match "<regex on the command>"` or `--match-tool Edit --match "<regex on the new code>"`.
   If the rule keeps being broken, the plugin will block that action.
 
 ## Other commands
 
-- `nsit retire <id> --reason "<what changed>"`: the condition was met or the rule no longer holds.
-- `nsit broke <id>`: you or the person noticed a kept rule was broken.
-- `nsit dismiss`: the plugin flagged something this turn that is not worth keeping.
-- `nsit list`: everything kept, with ids.
+- `precedent retire <id> --reason "<what changed>"`: the condition was met or the rule no longer holds.
+- `precedent broke <id>`: you or the person noticed a kept rule was broken.
+- `precedent dismiss`: the plugin flagged something this turn that is not worth keeping.
+- `precedent list`: everything kept, with ids.

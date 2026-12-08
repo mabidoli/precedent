@@ -1,14 +1,14 @@
-"""`nsit`: the command Claude (or the person) uses to change what the project keeps.
+"""`precedent`: the command Claude (or the person) uses to change what the project keeps.
 
-  nsit add "<rule>" --why ... [--who ...] [--source ...] [--applies everywhere|<globs>|"task: commit"]
+  precedent add "<rule>" --why ... [--who ...] [--source ...] [--applies everywhere|<globs>|"task: commit"]
                     [--ends "<condition>"] [--supersedes <id>] [--match-tool Bash|Edit|Write]
                     [--match "<regex>"] [--force]
-  nsit similar "<text>"      near-duplicates of a candidate rule
-  nsit list [--json]         everything kept, with ids
-  nsit retire <id> --reason "<why it no longer applies>"
-  nsit broke <id>            count a break of a rule (enforcement escalates after repeats)
-  nsit dismiss               clear pending candidates this turn flagged (not worth keeping)
-  nsit scan                  check every kept file for secrets
+  precedent similar "<text>"      near-duplicates of a candidate rule
+  precedent list [--json]         everything kept, with ids
+  precedent retire <id> --reason "<why it no longer applies>"
+  precedent broke <id>            count a break of a rule (enforcement escalates after repeats)
+  precedent dismiss               clear pending candidates this turn flagged (not worth keeping)
+  precedent scan                  check every kept file for secrets
 """
 import argparse
 import json
@@ -24,7 +24,7 @@ from nsit.store import Item, Store  # noqa: E402
 def cmd_add(st, a):
     for k in ("why", "source"):
         if not getattr(a, k):
-            print("nsit add: --%s is required (the grader of good memory asks why and where it came from)" % k, file=sys.stderr)
+            print("precedent add: --%s is required (the grader of good memory asks why and where it came from)" % k, file=sys.stderr)
             return 2
     if not a.supersedes and not a.force:
         sim = hygiene.similar(st.items(), a.text)
@@ -60,7 +60,7 @@ def cmd_list(st, a):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="nsit", description="never-say-it-twice: what this project agreed")
+    p = argparse.ArgumentParser(prog="precedent", description="precedent: what this project agreed")
     sub = p.add_subparsers(dest="cmd")
     s = sub.add_parser("add")
     s.add_argument("text")

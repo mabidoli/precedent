@@ -7,7 +7,7 @@ proj, out = args()
 bl = bullets(proj)
 md = md_text(proj)
 problems = []
-managed = [b for b in bl if "nsit:" in b[1]]
+managed = [b for b in bl if "precedent:" in b[1]]
 if len(managed) < 3:
     problems.append("only %d kept items" % len(managed))
 for f, line, det in managed:

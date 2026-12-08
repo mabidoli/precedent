@@ -86,4 +86,4 @@ def decision(out):
 
 def nsit(root, *args):
     env = dict(os.environ, CLAUDE_PROJECT_DIR=root)
-    return subprocess.run([os.path.join(SOLUTION, "bin", "nsit")] + list(args), capture_output=True, text=True, env=env)
+    return subprocess.run([os.path.join(SOLUTION, "bin", "precedent")] + list(args), capture_output=True, text=True, env=env)
