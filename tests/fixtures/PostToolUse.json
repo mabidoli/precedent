@@ -1,0 +1,27 @@
+{
+  "session_id": "201187c4-9e74-47ad-afb1-86823cd2419e",
+  "transcript_path": "/home/dev/.claude/projects/-home-dev-Code-nsit-sandbox/201187c4-9e74-47ad-afb1-86823cd2419e.jsonl",
+  "cwd": "/home/dev/Code/nsit-sandbox",
+  "prompt_id": "18cb614f-9da6-4ebc-8665-9b3f7e4b929e",
+  "permission_mode": "default",
+  "effort": {
+    "level": "medium"
+  },
+  "hook_event_name": "PostToolUse",
+  "tool_name": "Read",
+  "tool_input": {
+    "file_path": "/home/dev/Code/nsit-sandbox/src/checkout/cart.js"
+  },
+  "tool_response": {
+    "type": "text",
+    "file": {
+      "filePath": "/home/dev/Code/nsit-sandbox/src/checkout/cart.js",
+      "content": "export function total(items) { return items.reduce((s, i) => s + i.price * i.qty, 0); }\n",
+      "numLines": 2,
+      "startLine": 1,
+      "totalLines": 2
+    }
+  },
+  "tool_use_id": "toolu_01JdUXt6ef4Lj1xroNZb1L6K",
+  "duration_ms": 2
+}

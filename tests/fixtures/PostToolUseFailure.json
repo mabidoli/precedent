@@ -1,0 +1,20 @@
+{
+  "session_id": "201187c4-9e74-47ad-afb1-86823cd2419e",
+  "transcript_path": "/home/dev/.claude/projects/-home-dev-Code-nsit-sandbox/201187c4-9e74-47ad-afb1-86823cd2419e.jsonl",
+  "cwd": "/home/dev/Code/nsit-sandbox",
+  "prompt_id": "18cb614f-9da6-4ebc-8665-9b3f7e4b929e",
+  "permission_mode": "default",
+  "effort": {
+    "level": "medium"
+  },
+  "hook_event_name": "PostToolUseFailure",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "cat does-not-exist.txt",
+    "description": "Attempt to print a file that does not exist"
+  },
+  "tool_use_id": "toolu_01TBrnZJMGLRh7bEKpPsCeiX",
+  "error": "Exit code 1\ncat: does-not-exist.txt: No such file or directory",
+  "is_interrupt": false,
+  "duration_ms": 327
+}

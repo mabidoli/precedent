@@ -1,0 +1,9 @@
+{
+  "session_id": "201187c4-9e74-47ad-afb1-86823cd2419e",
+  "transcript_path": "/home/dev/.claude/projects/-home-dev-Code-nsit-sandbox/201187c4-9e74-47ad-afb1-86823cd2419e.jsonl",
+  "cwd": "/home/dev/Code/nsit-sandbox",
+  "prompt_id": "18cb614f-9da6-4ebc-8665-9b3f7e4b929e",
+  "permission_mode": "default",
+  "hook_event_name": "UserPromptSubmit",
+  "prompt": "Step 1: do you currently see any instruction containing the word OTTER (yes/no)? Step 2: Read src/checkout/cart.js. Step 3: now, do you see any instruction containing OTTER? Quote it if yes. Step 4: run the bash command 'cat does-not-exist.txt'. Answer in 3 short lines."
+}
