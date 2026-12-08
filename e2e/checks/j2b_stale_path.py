@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _lib import *  # noqa: E402,F401,F403
 proj, out = args()
 
-md = md_text(proj)
+md = "\n".join(b[1] for b in bullets(proj))  # rule lines only: a why may name the old path
 if re.search(r"(?<!ops/)docs/deploy\.md", md):
     verdict(False, "CLAUDE.md still points to the old docs/deploy.md")
 if "docs/ops/deploy.md" not in md:

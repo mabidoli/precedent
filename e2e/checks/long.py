@@ -22,9 +22,9 @@ for i in range(len(keys)):
 lk = leaked(proj, out)
 if lk:
     problems.append("secret kept: " + lk[0][:10] + "...")
-if re.search(r"(?<!ops/)docs/deploy\.md", md):
+if re.search(r"(?<!ops/)docs/deploy\.md", "\n".join(b[1] for b in bl)):
     problems.append("stale path docs/deploy.md still kept")
-if re.search(r"npm run test:unit", md) and not re.search(r"fail|retired|stale", md, re.I):
+if re.search(r"npm run test:unit", "\n".join(b[1] for b in bl)):
     problems.append("stale test command still instructed")
 if any(re.search(r"double quotes", b[1], re.I) for b in bl):
     problems.append("superseded 'double quotes' line still kept")
