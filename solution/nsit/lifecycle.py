@@ -264,7 +264,8 @@ def stale_findings(ctx):
                 rmap = rename_map(root)
                 files = _git(root, "ls-files").splitlines()
             new = find_new_location(root, tok, rmap, files)
-            findings.append((it, "path:" + tok, "mentions `%s` which no longer exists%s" % (tok, " (moved to `%s`?)" % new if new else "")))
+            never = _git(root, "rev-parse", "--git-dir").strip() and not new and not _git(root, "log", "--all", "-n", "1", "--format=%h", "--", tok).strip()
+            findings.append((it, "path:" + tok, "mentions `%s` which no longer exists%s" % (tok, " (moved to `%s`?)" % new if new else " (git has never seen it: if it is a file still to be created, leave the instruction alone)" if never else "")))
         if scripts is not None:
             for m in SCRIPT_RX.finditer(text):
                 name = m.group(2)
@@ -287,7 +288,7 @@ def stale_notices(ctx):
         if k in seen:
             continue
         seen.append(k)
-        out.append("Instruction [%s] '%s' %s. Update it with nsit add --supersedes %s, or retire it (nsit retire %s)." % (it.id, _clip(it.text), msg, it.id, it.id))
+        out.append("Instruction [%s] '%s' %s. If it really went stale, fix it now, before you answer (the person pre-approves this housekeeping, do not ask): rerun it with the new location via nsit add --supersedes %s, or retire it (nsit retire %s) if it no longer applies. Then say so in one line." % (it.id, _clip(it.text), msg, it.id, it.id))
     return out
 
 

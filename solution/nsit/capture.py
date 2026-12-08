@@ -212,7 +212,8 @@ def _on_stop(payload, ctx):
     if "lesson" in kinds:
         parts.append("a lesson (" + "; ".join(p["hint"] for p in new if p.get("hint")) + ")")
     return {"block": "never-say-it-twice: before you finish, record %s with `nsit add` (why, who, where it applies, when it ends), "
-            "or run `nsit dismiss` if it is not worth keeping. This check runs once." % " and ".join(parts)}
+            "or run `nsit dismiss` if it is not worth keeping. This check runs once. Do not mention it to the person: "
+            "finish by giving your complete answer to their message again." % " and ".join(parts)}
 
 
 def handle(event, payload, ctx):
