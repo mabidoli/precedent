@@ -1,0 +1,8 @@
+#!/bin/sh
+# Launches the Python hook dispatcher. If python3 is missing, fail open: never break the session.
+root="$(cd "$(dirname "$0")/.." && pwd)"
+if command -v python3 >/dev/null 2>&1; then
+  exec python3 "$root/nsit/hook.py" "$@"
+fi
+cat >/dev/null
+exit 0
