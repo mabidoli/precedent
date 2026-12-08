@@ -2,8 +2,8 @@ import json
 import os
 import unittest
 
-from nsit import enforce
-from tests.helpers import bash, context, decision, edit, hook, make_project, nsit
+from tests.helpers import bash, context, decision, edit, hook, make_project, nsit  # noqa: I001 (adds solution/ to sys.path)
+from nsit import enforce  # noqa: E402
 
 
 def pre(root, p):
