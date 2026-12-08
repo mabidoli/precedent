@@ -36,6 +36,7 @@ def cmd_add(st, a):
     it = Item(text=a.text, why=a.why, who=a.who or "", source=a.source, applies=a.applies or "everywhere", ends=a.ends or "")
     it, removed = st.add(it, supersedes=a.supersedes)
     st.meta()["pending"] = []  # recording something resolves this turn's flagged candidates
+    st.save_meta()
     if a.match:
         m = st.item_meta(it.id)
         m["matcher"] = {"tool": a.match_tool or "Bash", "pattern": a.match}
