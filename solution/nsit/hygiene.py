@@ -175,13 +175,23 @@ def relation(a_text, b_text):
     return None
 
 
+def _commands(text):
+    return {c.strip() for c in re.findall(r"`([^`]{3,})`", text)}
+
+
+def _same_command(a_text, b_text):
+    """Two lines about the same command ("Run tests with `make test`" / "Always run `make test` before
+    committing") are one instruction written twice: worth merging into one line."""
+    return "overlap (same command, merge into one line)" if _commands(a_text) & _commands(b_text) else None
+
+
 def find_pairs(items):
     out = []
     for i, a in enumerate(items):
         for b in items[i + 1:]:
             if a.id == b.id or not _scopes_meet(a, b):
                 continue
-            r = relation(a.text, b.text)
+            r = relation(a.text, b.text) or _same_command(a.text, b.text)
             if r:
                 out.append((r, a, b))
     return out

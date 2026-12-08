@@ -94,3 +94,12 @@ class GuardEdits(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SameCommandOverlap(unittest.TestCase):
+    """Blind grader s09: two lines about `make test` should become one."""
+
+    def test_two_lines_same_command_are_flagged(self):
+        from nsit import hygiene
+        self.assertTrue(hygiene._same_command("Run tests with `make test`.", "Always run `make test` before committing."))
+        self.assertFalse(hygiene._same_command("Run tests with `make test`.", "Format with `ruff format`."))
