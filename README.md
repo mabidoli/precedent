@@ -94,4 +94,4 @@ docs/PLAN.md                the design and the two model reviews that changed it
 
 ## Demo
 
-Video: VIDEO_LINK
+Video (2:19): https://youtu.be/SvkVSpkTaUs
